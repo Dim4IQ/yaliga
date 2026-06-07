@@ -1,0 +1,23 @@
+[package]
+name = "yaliga"
+version = "0.2.1"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+    "Window",
+    "Document",
+    "Element",
+    "HtmlElement",
+    "DomRect",
+    "HtmlCanvasElement",
+    "CanvasRenderingContext2d",
+    "MouseEvent",
+    "console",
+] }
+js-sys = "0.3"
+console_error_panic_hook = "0.1"

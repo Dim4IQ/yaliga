@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>YALIGA — Game of Life</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        /* Основной контейнер — флекс с обтеканием */
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Canvas-wrapper */
+        .canvas-wrapper {
+            flex: 2;
+            min-width: 250px;
+            background: #0f3460;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Адаптивный канвас */
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border: 2px solid #e94560;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+        }
+
+        /* Панель управления — теперь тоже флекс с двумя колонками */
+        .control-panel {
+            flex: 1;
+            min-width: 280px;
+            background: rgba(15, 52, 96, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Двухколоночная сетка внутри панели */
+        .panel-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .panel-col {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* Стили для блоков */
+        .panel-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .panel-section h3 {
+            color: #e94560;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(233, 69, 96, 0.3);
+        }
+
+        /* Группы кнопок */
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        button {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e94560, #c73b54);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #533483, #3b1f6e);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+        }
+
+        /* Информационные блоки */
+        .generation-box {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        .generation-label {
+            font-size: 0.75rem;
+            color: #ccc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .generation-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e94560;
+            line-height: 1;
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            color: #ccc;
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stats-item span:first-child {
+            color: #e94560;
+        }
+
+        .rule-item {
+            color: #aaa;
+            font-size: 0.7rem;
+            margin: 5px 0;
+            line-height: 1.3;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.7rem;
+        }
+
+        /* Адаптивность для маленьких экранов */
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+            
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .canvas-wrapper {
+                width: 100%;
+            }
+            
+            .control-panel {
+                width: 100%;
+            }
+            
+            .panel-grid {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            button {
+                flex: 1;
+                min-width: 100px;
+                font-size: 0.8rem;
+                padding: 8px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="canvas-wrapper">
+            <canvas id="game-canvas" width="500" height="500" style="width: 100%; height: auto; max-width: 600px; aspect-ratio: 1/1;"></canvas>
+        </div>
+        
+        <div class="control-panel">
+            <!-- Счётчик поколений вверху -->
+            <div class="generation-box">
+                <div class="generation-label">Поколение</div>
+                <div class="generation-number" id="gen-counter">0</div>
+            </div>
+            
+            <!-- Двухколоночная сетка -->
+            <div class="panel-grid">
+                <!-- Левая колонка — кнопки -->
+                <div class="panel-col">
+                    <div class="panel-section">
+                        <h3>▶ Управление</h3>
+                        <div class="button-group">
+                            <button id="next-gen" class="btn-primary">▶ Следующее поколение</button>
+                            <button id="auto-start" class="btn-success">⏵ Автозапуск</button>
+                            <button id="auto-stop" class="btn-secondary" disabled>⏸ Остановить</button>
+                        </div>
+                    </div>
+                    
+                    <div class="panel-section">
+                        <h3>🎲 Редактирование</h3>
+                        <div class="button-group">
+                            <button id="clear" class="btn-danger">🗑 Очистить</button>
+                            <button id="random" class="btn-secondary">🎲 Случайно</button>
+                            <button id="reset-glider" class="btn-secondary">✈ Глайдер</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Правая колонка — статистика и правила -->
+                <div class="panel-col">
+                    <div class="panel-section">
+                        <h3>📊 Статистика</h3>
+                        <div class="stats-item">
+                            <span>Живых клеток:</span>
+                            <span id="live-count">0</span>
+                        </div>
+                        <div class="stats-item">
+                            <span>Размер поля:</span>
+                            <span>25×25</span>
+                        </div>
+                    </div>
+                    
+                    <div class="panel-section">
+                        <h3>📖 Правила</h3>
+                        <div class="rule-item">• Живая клетка выживает при 2-3 живых соседях</div>
+                        <div class="rule-item">• Мёртвая клетка оживает ровно при 3 живых соседях</div>
+                        <div class="rule-item">• Иначе клетка умирает или остаётся мёртвой</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        YALIGA — Yet Another Life Game | Rust + WASM
+    </footer>
+
+    <script type="module">
+        import init from './pkg/yaliga.js';
+        
+        let autoInterval = null;
+        let currentGen = 0;
+        
+        async function run() {
+            await init();
+            
+            async function updateLiveCount() {
+                const count = await window.getLiveCount();
+                document.getElementById('live-count').textContent = count;
+            }
+
+            const nextGen = () => {
+                window.nextGeneration();
+                currentGen++;
+                document.getElementById('gen-counter').textContent = currentGen;
+                updateLiveCount();
+            };
+            
+            const clearBoard = () => {
+                window.clearBoard();
+                if (autoInterval) {
+                    clearInterval(autoInterval);
+                    autoInterval = null;
+                    document.getElementById('auto-start').disabled = false;
+                    document.getElementById('auto-stop').disabled = true;
+                }
+                currentGen = 0;
+                document.getElementById('gen-counter').textContent = currentGen;
+                document.getElementById('live-count').textContent = '0';
+            };
+            
+            const randomBoard = () => {
+                window.randomBoard();
+                if (autoInterval) {
+                    clearInterval(autoInterval);
+                    autoInterval = null;
+                    document.getElementById('auto-start').disabled = false;
+                    document.getElementById('auto-stop').disabled = true;
+                }
+                currentGen = 0;
+                document.getElementById('gen-counter').textContent = currentGen;
+                updateLiveCount();
+            };
+            
+            const resetGlider = () => {
+                window.resetGlider();
+                if (autoInterval) {
+                    clearInterval(autoInterval);
+                    autoInterval = null;
+                    document.getElementById('auto-start').disabled = false;
+                    document.getElementById('auto-stop').disabled = true;
+                }
+                currentGen = 0;
+                document.getElementById('gen-counter').textContent = currentGen;
+                updateLiveCount();
+            };
+            
+            const autoStart = () => {
+                if (autoInterval) return;
+                autoInterval = setInterval(() => {
+                    nextGen();
+                }, 100);
+                document.getElementById('auto-start').disabled = true;
+                document.getElementById('auto-stop').disabled = false;
+            };
+            
+            const autoStop = () => {
+                if (autoInterval) {
+                    clearInterval(autoInterval);
+                    autoInterval = null;
+                }
+                document.getElementById('auto-start').disabled = false;
+                document.getElementById('auto-stop').disabled = true;
+            };
+            
+            document.getElementById('next-gen').onclick = nextGen;
+            document.getElementById('clear').onclick = clearBoard;
+            document.getElementById('random').onclick = randomBoard;
+            document.getElementById('reset-glider').onclick = resetGlider;
+            document.getElementById('auto-start').onclick = autoStart;
+            document.getElementById('auto-stop').onclick = autoStop;
+            
+            console.log("YALIGA загружена! 🎮");
+            await updateLiveCount();
+        }
+        
+        run();
+    </script>
+</body>
+</html>
