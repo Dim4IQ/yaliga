@@ -283,6 +283,10 @@
                             <span id="live-count">0</span>
                         </div>
                         <div class="stats-item">
+                            <span>Статус:</span>
+                            <span id="game-status" aria-live="polite"></span>
+                        </div>
+                        <div class="stats-item">
                             <span>Размер поля:</span>
                             <span>25×25</span>
                         </div>
@@ -302,96 +306,5 @@
         YALIGA — Yet Another Life Game | Rust + WASM
     </footer>
 
-    <script type="module">
-        import init from './pkg/yaliga.js';
-        
-        let autoInterval = null;
-        let currentGen = 0;
-        
-        async function run() {
-            await init();
-            
-            async function updateLiveCount() {
-                const count = await window.getLiveCount();
-                document.getElementById('live-count').textContent = count;
-            }
-
-            const nextGen = () => {
-                window.nextGeneration();
-                currentGen++;
-                document.getElementById('gen-counter').textContent = currentGen;
-                updateLiveCount();
-            };
-            
-            const clearBoard = () => {
-                window.clearBoard();
-                if (autoInterval) {
-                    clearInterval(autoInterval);
-                    autoInterval = null;
-                    document.getElementById('auto-start').disabled = false;
-                    document.getElementById('auto-stop').disabled = true;
-                }
-                currentGen = 0;
-                document.getElementById('gen-counter').textContent = currentGen;
-                document.getElementById('live-count').textContent = '0';
-            };
-            
-            const randomBoard = () => {
-                window.randomBoard();
-                if (autoInterval) {
-                    clearInterval(autoInterval);
-                    autoInterval = null;
-                    document.getElementById('auto-start').disabled = false;
-                    document.getElementById('auto-stop').disabled = true;
-                }
-                currentGen = 0;
-                document.getElementById('gen-counter').textContent = currentGen;
-                updateLiveCount();
-            };
-            
-            const resetGlider = () => {
-                window.resetGlider();
-                if (autoInterval) {
-                    clearInterval(autoInterval);
-                    autoInterval = null;
-                    document.getElementById('auto-start').disabled = false;
-                    document.getElementById('auto-stop').disabled = true;
-                }
-                currentGen = 0;
-                document.getElementById('gen-counter').textContent = currentGen;
-                updateLiveCount();
-            };
-            
-            const autoStart = () => {
-                if (autoInterval) return;
-                autoInterval = setInterval(() => {
-                    nextGen();
-                }, 100);
-                document.getElementById('auto-start').disabled = true;
-                document.getElementById('auto-stop').disabled = false;
-            };
-            
-            const autoStop = () => {
-                if (autoInterval) {
-                    clearInterval(autoInterval);
-                    autoInterval = null;
-                }
-                document.getElementById('auto-start').disabled = false;
-                document.getElementById('auto-stop').disabled = true;
-            };
-            
-            document.getElementById('next-gen').onclick = nextGen;
-            document.getElementById('clear').onclick = clearBoard;
-            document.getElementById('random').onclick = randomBoard;
-            document.getElementById('reset-glider').onclick = resetGlider;
-            document.getElementById('auto-start').onclick = autoStart;
-            document.getElementById('auto-stop').onclick = autoStop;
-            
-            console.log("YALIGA загружена! 🎮");
-            await updateLiveCount();
-        }
-        
-        run();
-    </script>
 </body>
 </html>

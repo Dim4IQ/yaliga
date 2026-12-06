@@ -1,6 +1,6 @@
 [package]
 name = "yaliga"
-version = "0.2.1"
+version = "0.3.2"
 edition = "2021"
 
 [lib]
@@ -12,12 +12,16 @@ web-sys = { version = "0.3", features = [
     "Window",
     "Document",
     "Element",
+    "EventTarget",
     "HtmlElement",
-    "DomRect",
+    "HtmlButtonElement",
     "HtmlCanvasElement",
     "CanvasRenderingContext2d",
     "MouseEvent",
+    "Node",
+    "DomRect",
     "console",
 ] }
 js-sys = "0.3"
 console_error_panic_hook = "0.1"
+thiserror = "1"
